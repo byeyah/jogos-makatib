@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos do Kitab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: soft, calm, playful — a maktab classroom game box
+   IDEA: a kitab's chapters turned into game cards
+   PICTURE: the live game itself; home shows an 8-point star pattern band
+   COLOUR and TYPE: Eyah palette — warm ivory, muted sage, soft olive, champagne, dusty blue, almond; Gemola titles (fallback Fredoka), Nunito body
+   LAYOUT: one calm column on phones, card grids on wider screens, giant type in projector mode */
+:root{color-scheme:light dark;
+--bg:light-dark(#F8F5EB,#1E231A);--card:light-dark(#FFFDF7,#282F22);--ink:light-dark(#2E3326,#F0ECE0);
+--muted:light-dark(#676C5C,#B9BDAE);--g:light-dark(#5C6A48,#B9C4A8);--g2:light-dark(#8A9773,#8A9773);--gd:#4F5B3E;
+--sage:#B9C4A8;--blue:#C9D7E1;--champ:#D9C6A8;--almond:#E6DDCC;--olive:#8A9773;
+--gold:#C2A77A;--coral:#9B6B43;--line:light-dark(#E6DDCC,#3A4330);--ok:#6E8B4E;--bad:#B5574B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.ttl{font-family:Gemola,Fredoka,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:clamp(22px,4vw,30px)}h3{font-size:19px}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 48px}
+.band{background:light-dark(var(--sage),#3B4530);color:light-dark(#2E3326,#F0ECE0);position:relative;overflow:hidden}
+.band .wrap{padding-top:26px;padding-bottom:30px;position:relative}
+.band svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.brand{font-family:Fredoka,sans-serif;font-weight:600;letter-spacing:.2px;opacity:.9}
+p.lead{font-size:17px;max-width:60ch;opacity:.92;margin:10px 0 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 0 var(--line)}
+.btn{font:600 16px Fredoka,sans-serif;border:0;border-radius:14px;padding:12px 18px;min-height:46px;cursor:pointer;background:var(--g);color:light-dark(#F8F5EB,#1E231A);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:transparent;color:var(--g);border:2px solid var(--g)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor;opacity:.9}
+.btn.gold{background:var(--champ);color:#2E3326}
+.btn.wide{width:100%}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,textarea{font:16px Nunito,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fff,#1E231A);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}.small{font-size:14px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin-top:8px}
+.choice{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:18px}
+.choice .card{cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;min-height:150px;transition:transform .15s}
+.choice .card:hover{transform:translateY(-2px)}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;color:#fff;flex:none}
+.game{display:flex;gap:14px;align-items:center;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;width:100%}
+.game b{font-family:Fredoka,sans-serif;font-size:18px;font-weight:600}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:light-dark(#EDF0E4,#3A4330);color:var(--g);font-weight:700;font-size:13px;white-space:nowrap}
+.code{font:700 clamp(30px,8vw,46px) Fredoka,monospace;letter-spacing:4px;color:var(--g)}
+/* play */
+.play{max-width:720px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 18px}.bar i{display:block;height:100%;background:var(--olive);transition:width .3s}
+.q{font:600 clamp(21px,4.6vw,28px)/1.25 Fredoka,sans-serif;margin:6px 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{font:600 17px/1.3 Nunito,sans-serif;text-align:left;padding:14px 16px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt .k{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 16px Fredoka;flex:none}
+.opt.ok{border-color:var(--ok);background:light-dark(#E9EFDD,#34452A)}.opt.bad{border-color:var(--bad);background:light-dark(#F6E3DF,#4A2C26)}
+.opt.done{opacity:.55;cursor:default}.opt.done.ok,.opt.done.bad{opacity:1}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf .opt{justify-content:center;font:700 20px Fredoka;min-height:90px}
+.timer{font:700 20px Fredoka;color:var(--coral)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols .opt{font-size:15px;min-height:52px;padding:10px 12px}
+.opt.sel{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.placed{display:grid;gap:8px;margin-bottom:14px}.placed div{padding:10px 14px;border-radius:12px;background:light-dark(#E9EFDD,#34452A);font-weight:700;display:flex;gap:10px}
+.placed span{color:var(--g)}
+.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:560px){.mem{grid-template-columns:repeat(4,1fr)}}
+.mc{aspect-ratio:3/4;border-radius:14px;border:0;cursor:pointer;font:600 14px/1.2 Nunito;padding:8px;color:var(--ink);background:var(--card);border:2px solid var(--line);display:grid;place-items:center;text-align:center}
+.mc.back{background:var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23F8F5EB' stroke-width='1.4' opacity='.8'%3E%3Crect x='10' y='10' width='20' height='20'/%3E%3Crect x='10' y='10' width='20' height='20' transform='rotate(45 20 20)'/%3E%3C/g%3E%3C/svg%3E") center/60% no-repeat;color:transparent;border-color:var(--olive)}
+.mc.got{border-color:var(--ok);background:light-dark(#E9EFDD,#34452A);cursor:default}
+.result{text-align:center;padding-top:20px}
+.big{font:700 clamp(54px,14vw,90px) Fredoka;color:var(--g);line-height:1}
+.stars{font-size:38px;color:var(--gold);letter-spacing:6px}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.n{text-align:center}
+.sc{display:inline-block;min-width:54px;padding:3px 8px;border-radius:8px;font-weight:700;text-align:center}
+.s3{background:light-dark(#E3EAD5,#34452A);color:light-dark(#4A5F2E,#C9DDB0)}.s2{background:light-dark(#F1E7D3,#4A3F2A);color:light-dark(#7A5A2A,#E8D3A8)}.s1{background:light-dark(#F3DFD9,#4A2C26);color:light-dark(#9A3E30,#F0B3A6)}
+.linkish{background:none;border:0;color:var(--g);font:700 15px Nunito;cursor:pointer;padding:0;text-decoration:underline}
+.demo{background:var(--champ);color:#2E3326;font-size:14px;padding:8px max(4vw,16px);text-align:center}
+.demo b{white-space:nowrap}
+.back{margin-bottom:10px}
+.sect{margin-top:28px}
+.sect>h2{margin-bottom:12px}
+/* projector */
+.proj{min-height:100vh;background:var(--gd);color:#F8F5EB;padding:18px max(3vw,16px)}
+.proj .q{font-size:clamp(28px,4.8vw,62px);margin:2vh 0 3vh;color:#fff}
+.proj .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:600px){.proj .opts{grid-template-columns:1fr}}
+.proj .opt{font-size:clamp(20px,2.6vw,34px);min-height:clamp(70px,11vh,120px);background:#F8F5EB;color:#2E3326;border:0}
+.proj .opt .k{width:clamp(40px,4vw,60px);height:clamp(40px,4vw,60px);font-size:clamp(20px,2.2vw,30px)}
+.proj .opt.ok{background:#D4E0BF}.proj .opt.bad{background:#EFCFC6}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.team{flex:1 1 140px;border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.1);border:3px solid transparent;font:600 18px Fredoka}
+.team.on{border-color:var(--champ);background:rgba(217,198,168,.22)}
+.team b{display:block;font-size:clamp(28px,3.5vw,46px);line-height:1}
+.huge{font:700 clamp(40px,8vw,110px)/1.1 Fredoka;text-align:center;margin:4vh 0;text-wrap:balance}
+.verdict{font:700 clamp(40px,7vw,96px) Fredoka;text-align:center}
+.proj .btn.sec{color:#F8F5EB;border-color:#F8F5EB}
+.proj .placed div{background:rgba(255,255,255,.14);font-size:clamp(18px,2.2vw,28px)}.proj .placed span{color:var(--champ)}
+.proj .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.namebig{font:700 clamp(48px,10vw,140px) Fredoka;text-align:center;color:var(--champ);margin:5vh 0 3vh}
+footer.foot .idea{max-width:560px;margin:0 auto 14px;padding:14px 16px;border-radius:16px;background:light-dark(#EDF0E4,#2B3324);color:var(--ink);font-weight:500}
+footer.foot{text-align:center;padding:22px 16px 28px;color:var(--muted);font:600 14px Nunito,sans-serif;border-top:1px solid var(--line);margin-top:24px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes starIn{0%{opacity:0;transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.25)}100%{opacity:1;transform:none}}
+@keyframes flipIn{from{transform:rotateY(90deg)}to{transform:none}}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+@keyframes fall{to{top:105vh;transform:translateX(30px) rotate(720deg)}}
+#app>*{animation:fadeUp .4s ease both}
+.opts>.opt,.grid>.card,.choice>.card,.mem>.mc{animation:fadeUp .4s ease both}
+.opts>.opt:nth-child(2),.grid>.card:nth-child(2),.choice>.card:nth-child(2){animation-delay:.06s}
+.opts>.opt:nth-child(3),.grid>.card:nth-child(3){animation-delay:.12s}
+.opts>.opt:nth-child(4),.grid>.card:nth-child(4){animation-delay:.18s}
+.opts>.opt:nth-child(5),.grid>.card:nth-child(5){animation-delay:.24s}
+.opts>.opt:nth-child(n+6),.grid>.card:nth-child(n+6){animation-delay:.3s}
+.opt.ok{animation:pop .45s ease}
+.mc.flip{animation:flipIn .3s ease}.mc.pop{animation:pop .45s ease}
+.stars span{display:inline-block;animation:starIn .55s ease both}
+.choice .ico{animation:floaty 3.2s ease-in-out infinite}.choice .card:nth-child(2) .ico{animation-delay:1.1s}
+.team b.bump{animation:pop .5s ease;display:inline-block}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.4s cubic-bezier(.25,.6,.5,1) forwards}
+.btn{transition:transform .12s,filter .15s}.btn:active{transform:scale(.96)}.opt{transition:transform .12s,border-color .2s,background .2s}.opt:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ================= CONTEÚDO (do livro Zaruratul Muslimin) =================
+   Níveis: 1 = Pequenos (6–8), 2 = Médios (9–11), 3 = Grandes (12+)        */
+const LEVELS={1:'Pequenos (6–8 anos)',2:'Médios (9–11 anos)',3:'Grandes (12+ anos)'};
+const MCQ=[
+[1,'Quantas coisas um muçulmano deve acreditar (as crenças)?','7','5','3','10'],
+[1,'De que Allah criou os anjos?','De luz','De fogo','De barro','De água'],
+[1,'Conseguimos ver os anjos?','Não','Sim','Só à noite','Só no Ramadhan'],
+[2,'Que anjo trouxe as mensagens de Allah aos profetas?','Jibrail','Mikail','Izrail','Israfil'],
+[2,'Que anjo é responsável pelo sustento e pela chuva?','Mikail','Jibrail','Izrail','Israfil'],
+[2,'Quem é o anjo da morte?','Izrail','Mikail','Jibrail','Israfil'],
+[2,'Que anjo vai soprar o Sur (trombeta) no dia de Qiyamah?','Israfil','Jibrail','Mikail','Izrail'],
+[2,'A Taurah foi revelada a qual profeta?','Musa','Dawud','Isa','Ibrahim'],
+[2,'O Zabur foi revelado a qual profeta?','Dawud','Musa','Isa','Nuh'],
+[2,'O Injil foi revelado a qual profeta?','Isa','Musa','Dawud','Adam'],
+[1,'O Quran foi revelado a quem?','Nabi Muhammad ﷺ','Musa','Isa','Ibrahim'],
+[2,'Qual é o único livro de Allah que não foi alterado?','O Quran','A Taurah','O Zabur','O Injil'],
+[1,'Quem foi o primeiro profeta?','Adam','Nuh','Ibrahim','Musa'],
+[1,'Quem é o último profeta?','Nabi Muhammad ﷺ','Isa','Musa','Ibrahim'],
+[1,'Quantos pilares tem o Islam?','5','3','4','7'],
+[2,'Qual é o segundo pilar do Islam?','Salah','Zakat','Hajj','Saum'],
+[2,'Qual é o terceiro pilar do Islam?','Saum no Ramadhan','Salah','Zakat','Hajj'],
+[2,'Qual é o quarto pilar do Islam?','Zakat','Hajj','Salah','Saum'],
+[2,'Qual é o quinto pilar do Islam?','Hajj','Zakat','Saum','Iman'],
+[3,'Que parte dos bens os ricos devem dar de Zakat?','2,5%','10%','5%','25%'],
+[3,'Quantas vezes por ano se dá o Zakat?','Uma vez','Duas vezes','Todos os meses','Todas as semanas'],
+[3,'Em que mês se faz o Hajj?','Zul Hijjah','Ramadhan','Rabiul Awwal','Muharram'],
+[2,'O que significa Taqdir?','Destino','Oração','Jejum','Caridade'],
+[1,'Quantas vezes por dia fazemos Salah?','5','3','2','7'],
+[1,'Para onde viramos a face no Salah?','Para o Qiblah','Para a porta','Para o sol','Para qualquer lado'],
+[2,'No jejum não comemos nem bebemos desde antes da aurora até ao…','Maghrib','Zuhr','Asr','Meio-dia'],
+[1,'A limpeza é ___ do Iman.','Metade','Um quarto','Nada','O fim'],
+[1,'Com que pé entramos na casa de banho?','Pé esquerdo','Pé direito','Os dois juntos','Tanto faz'],
+[1,'Com que pé saímos da casa de banho?','Pé direito','Pé esquerdo','Os dois juntos','Tanto faz'],
+[2,'Com que mão se faz o istinja?','Mão esquerda','Mão direita','As duas','Nenhuma'],
+[2,'Quantos tipos de najassat (impureza) o livro menciona?','5','3','7','2'],
+[2,'Se cair najassat na roupa, quantas vezes a lavamos?','3 vezes','1 vez','2 vezes','7 vezes'],
+[2,'Quantos fardh tem o Ghussl?','3','4','6','2'],
+[2,'Quantos fardh tem o Wudhu?','4','3','6','5'],
+[3,'Quantas coisas quebram o Wudhu, segundo o livro?','9','5','7','4'],
+[3,'Quantas condições tem o Salah?','7','5','6','4'],
+[3,'Quantos fardh tem o Salah?','6','4','7','3'],
+[3,'Quantos rakats tem o Fajr no total?','4','2','3','6'],
+[3,'Quantos rakats tem o Zuhr no total?','12','10','8','4'],
+[3,'Quantos rakats tem o Isha no total?','17','12','15','9'],
+[3,'Quantos rakats fardh tem o Maghrib?','3','2','4','5'],
+[3,'Quantos takbirs tem o Salah de Janazah?','4','2','3','5'],
+[2,'Que Salah se faz logo depois do pôr-do-sol?','Maghrib','Asr','Isha','Fajr'],
+[2,'Que Salah se faz antes do nascer do sol?','Fajr','Zuhr','Isha','Asr'],
+[2,'O que se recita no ruku?','Subhana rabbiyal azim','Subhana rabbiyal a\'la','Rabbana lakal hamd','Allahu Akbar'],
+[2,'O que se recita no sajdah?','Subhana rabbiyal a\'la','Subhana rabbiyal azim','Sami\'Allahu liman hamidah','Bismillah'],
+[3,'O que se recita ao levantar do ruku?','Sami\'Allahu liman hamidah','Subhana rabbiyal a\'la','A\'uzu billah','Subhanakallahumma'],
+[2,'Para limpar os dentes no wudhu usamos o…','Miswak','Pente','Sabonete','Lenço'],
+[3,'No wudhu, o masah (fardh) é feito sobre…','Um quarto da cabeça','Os pés','A face','As mãos'],
+[2,'Qual destas NÃO serve para a purificação?','Sumo de fruta','Água da chuva','Água do poço','Água do mar'],
+[3,'Uma acção que o Rasulullah ﷺ nunca deixou chama-se…','Sunnat-e-Muakkadah','Nafl','Mustahab','Makruh'],
+[2,'Comida proibida chama-se…','Haram','Halal','Sunnah','Fardh'],
+[1,'Onde nasceu o Nabi Muhammad ﷺ?','Makkah','Madinah','Egipto','Moçambique'],
+[2,'Em que dia da semana nasceu o Nabi ﷺ?','Segunda-feira','Sexta-feira','Domingo','Quarta-feira'],
+[2,'Como se chamava a mãe do Nabi ﷺ?','Aminah','Khadijah','Fatimah','Maryam'],
+[2,'Como se chamava o pai do Nabi ﷺ?','Abdullah','Abu Talib','Abdul Muttalib','Qasim'],
+[3,'Como se chamava o avô do Nabi ﷺ?','Abdul Muttalib','Abu Talib','Abdullah','Ibrahim'],
+[3,'Como se chamava o tio do Nabi ﷺ?','Abu Talib','Abdul Muttalib','Abdullah','Qasim'],
+[1,'O Nabi ﷺ era chamado Al-Amin. O que significa?','O Honesto','O Forte','O Rico','O Rei'],
+[3,'Com que idade o Nabi ﷺ casou?','25 anos','40 anos','20 anos','30 anos'],
+[2,'Com quem o Nabi ﷺ casou primeiro?','Khadijah','Aminah','Maryam','Fatimah'],
+[2,'Com que idade o Nabi ﷺ recebeu a profecia?','40 anos','25 anos','63 anos','30 anos'],
+[2,'Com que idade o Nabi ﷺ faleceu?','63 anos','40 anos','70 anos','50 anos'],
+[2,'Onde está enterrado o Nabi ﷺ?','Madinah','Makkah','Jerusalém','Taif'],
+[3,'Cerca de quantos profetas Allah enviou?','124 000','1 000','25','10 000'],
+[2,'Como se chamava a mãe do Profeta Isa?','Maryam','Aminah','Khadijah','Zainab'],
+[3,'A que distância fica Madinah de Makkah?','Cerca de 400 km','Cerca de 40 km','Cerca de 4000 km','Cerca de 10 km'],
+[3,'Quantas filhas teve o Nabi ﷺ?','4','3','2','5'],
+[1,'Em que dia devemos recitar mais durud?','Sexta-feira','Segunda-feira','Sábado','Domingo'],
+[1,'O Nabi ﷺ comia e dormia…','No chão','Numa cama de ouro','À mesa','Numa cadeira']
+];
+const SURAHS=[
+[1,'Que surah começa assim: «Qul huwallahu ahad»?','Surah Ikhlas','Surah Nas','Surah Falaq','Surah Kafirun'],
+[1,'«Alhamdu lillahi rabbil alamin» é o começo de que surah?','Surah Fatiha','Surah Nasr','Surah Ikhlas','Surah Fil'],
+[2,'Que surah começa assim: «Qul a\'uzu birabbin nas»?','Surah Nas','Surah Falaq','Surah Ikhlas','Surah Quraish'],
+[2,'Que surah começa assim: «Qul a\'uzu birabbil falaq»?','Surah Falaq','Surah Nas','Surah Lahab','Surah Kauthar'],
+[2,'Que surah começa assim: «Qul ya ayyuhal kafirun»?','Surah Kafirun','Surah Ma\'un','Surah Nasr','Surah Ikhlas'],
+[2,'Que surah começa assim: «Inna a\'tainakal kauthar»?','Surah Kauthar','Surah Kafirun','Surah Fil','Surah Nasr'],
+[3,'Que surah começa assim: «Tabbat yada abi lahabiw wa tabb»?','Surah Lahab','Surah Fil','Surah Ma\'un','Surah Quraish'],
+[3,'Que surah começa assim: «Iza ja\'a nasrullahi wal fath»?','Surah Nasr','Surah Fatiha','Surah Kauthar','Surah Falaq'],
+[3,'Que surah começa assim: «Ara\'aytal lazi yukazzibu biddin»?','Surah Ma\'un','Surah Quraish','Surah Lahab','Surah Kafirun'],
+[3,'Que surah começa assim: «Li ilafi quraish»?','Surah Quraish','Surah Fil','Surah Ma\'un','Surah Nas'],
+[3,'Que surah começa assim: «Alam tara kaifa fa\'ala rabbuka bi ashabil fil»?','Surah Fil','Surah Quraish','Surah Lahab','Surah Nasr'],
+[1,'«La ilaha illallahu Muhammadur Rasulullah» é qual kalima?','1ª Kalima Tayyibah','2ª Kalima Shahadah','3ª Kalima Tamjid','4ª Kalima Tauhid'],
+[2,'«Ash-hadu alla ilaha illallahu wa ash-hadu anna Muhammadan abduhu wa rasuluh» é qual kalima?','2ª Kalima Shahadah','1ª Kalima Tayyibah','3ª Kalima Tamjid','5ª Kalima Radde Kufr'],
+[2,'«Subhanallahi wal hamdu lillahi wa la ilaha illallahu wallahu akbar…» é qual kalima?','3ª Kalima Tamjid','4ª Kalima Tauhid','1ª Kalima Tayyibah','Iman Mujmal'],
+[3,'«La ilaha illallahu wahdahu la sharika lahu, lahul mulku…» é qual kalima?','4ª Kalima Tauhid','3ª Kalima Tamjid','2ª Kalima Shahadah','Iman Mufassal'],
+[3,'«Allahumma inni a\'uzu bika min an ushrika bika shai\'an…» é qual kalima?','5ª Kalima Radde Kufr','4ª Kalima Tauhid','Iman Mujmal','Durud Sharif'],
+[3,'«Amantu billahi kama huwa bi asma\'ihi wa sifatihi…» chama-se…','Iman Mujmal','Iman Mufassal','3ª Kalima Tamjid','Ta\'awwuz'],
+[3,'«Amantu billahi wa mala\'ikatihi wa kutubihi wa rusulihi…» chama-se…','Iman Mufassal','Iman Mujmal','1ª Kalima Tayyibah','Durud Sharif'],
+[1,'Que dua dizemos antes de comer?','Bismillahi wa ala barakatillah','Allahumma bismika amutu wa ahya','Ghufranaka','Bismillahi awwalahu wa akhirahu'],
+[2,'Que dua dizemos antes de dormir?','Allahumma bismika amutu wa ahya','Bismillahi wa ala barakatillah','Ghufranaka','Alhamdulillahil lazi at\'amana'],
+[2,'Que dua dizemos ao sair da casa de banho?','Ghufranaka, alhamdulillahil lazi az-haba annil aza wa afani','Allahumma bismika amutu wa ahya','Bismillahi wa ala barakatillah','Alhamdulillahil lazi ahyana'],
+[2,'Se esquecermos o Bismillah antes de comer, dizemos…','Bismillahi awwalahu wa akhirahu','Ghufranaka','Allahumma bismika amutu wa ahya','A\'uzu billahi minash shaitanir rajim'],
+[2,'«A\'uzu billahi minash shaitanir rajim» chama-se…','Ta\'awwuz','Tasmiyah','Durud','Sana'],
+[1,'Quando encontramos um muçulmano dizemos…','Assalamu alaikum wa rahmatullahi wa barakatuh','Bismillah','Alhamdulillah','Allahu Akbar'],
+[3,'Em que rakat do Witr se recita o Dua-e-Qunut?','3º rakat','1º rakat','2º rakat','4º rakat'],
+[2,'Que dua dizemos ao acordar?','Alhamdulillahil lazi ahyana ba\'da ma amatana wa ilaihin nushur','Allahumma bismika amutu wa ahya','Ghufranaka','Bismillahi wa ala barakatillah']
+];
+const TF=[
+[1,'Allah não dorme.',1],[1,'Allah tem filhos.',0],[1,'Allah sabe o que acontece em toda a parte.',1],
+[1,'Os anjos foram criados de fogo.',0],[1,'Os anjos não cometem pecados.',1],[2,'Somente Allah sabe o número total de anjos.',1],
+[2,'O Zabur foi revelado ao Profeta Musa.',0],[1,'O Quran nunca foi alterado porque Allah o protegeu.',1],
+[1,'Virá outro profeta depois do Nabi Muhammad ﷺ.',0],[1,'Todos os profetas foram seres humanos.',1],
+[2,'Zakat é o terceiro pilar do Islam.',0],[2,'O Hajj é a viagem a Makkah no mês de Zul Hijjah.',1],
+[3,'O Hajj é fardh para todos, mesmo para quem não tem possibilidades de ir.',0],[1,'Ninguém morre no Jannah ou no Jahannam.',1],
+[1,'Entramos na casa de banho com o pé direito.',0],[2,'Não se lê duas nem ayat do Quran na casa de banho.',1],
+[1,'Lavamos as mãos depois de sair da casa de banho.',1],[2,'A água do mar pode ser usada para a purificação.',1],
+[2,'O sangue é um tipo de najassat.',1],[3,'O Wudhu tem 3 fardh.',0],[3,'Rir às gargalhadas no Salah quebra o Wudhu.',1],
+[2,'Adormecer deitado quebra o Wudhu.',1],[2,'Precisamos de wudhu para tocar no Quran.',1],[2,'Falar durante o Salah quebra o Salah.',1],
+[3,'O Isha tem 17 rakats no total.',1],[3,'O Salah de Janazah tem Azan e Iqamah.',0],[2,'O Asr é o Salah da tarde.',1],
+[1,'O Nabi Muhammad ﷺ nasceu em Madinah.',0],[1,'O Nabi ﷺ nunca mentiu.',1],[2,'O Nabi ﷺ recebeu a profecia aos 40 anos.',1],
+[2,'O Profeta Isa era filho de Allah.',0],[2,'O Nabi ﷺ faleceu numa segunda-feira.',1],[3,'O Nabi ﷺ teve três filhas e quatro filhos.',0],
+[1,'Mesmo quando lhe atiravam pedras, o Nabi ﷺ fazia dua por eles.',1],[2,'A Surah Ikhlas começa com «Qul huwallahu ahad».',1],
+[2,'Depois da Fatiha, dizemos Amin em voz alta.',0],[2,'As mulheres não levantam a voz quando recitam no Salah.',1]
+];
+const PAIRS=[
+{l:1,t:'Os 5 pilares',p:[['1º pilar','Iman'],['2º pilar','Salah'],['3º pilar','Saum'],['4º pilar','Zakat'],['5º pilar','Hajj']]},
+{l:1,t:'O que dizemos?',p:[['Ao encontrar um muçulmano','Assalamu alaikum'],['Em resposta','Wa alaikumus salam'],['Antes de comer','Bismillahi wa ala barakatillah'],['Antes de dormir','Allahumma bismika amutu wa ahya']]},
+{l:2,t:'Os anjos',p:[['Jibrail','Trouxe as mensagens'],['Mikail','Sustento e chuva'],['Izrail','Anjo da morte'],['Israfil','Vai soprar o Sur']]},
+{l:2,t:'Livros e profetas',p:[['Taurah','Musa'],['Zabur','Dawud'],['Injil','Isa'],['Quran','Muhammad ﷺ']]},
+{l:2,t:'Os 5 Salah',p:[['Fajr','Antes do nascer do sol'],['Zuhr','Depois do meio-dia'],['Asr','À tarde'],['Maghrib','Logo após o pôr-do-sol'],['Isha','Quando fica escuro']]},
+{l:2,t:'Família do Nabi ﷺ',p:[['Mãe','Aminah'],['Pai','Abdullah'],['Avô','Abdul Muttalib'],['Tio','Abu Talib'],['Esposa','Khadijah']]},
+{l:3,t:'Duas do dia-a-dia',p:[['Antes de dormir','Allahumma bismika amutu wa ahya'],['Ao sair da casa de banho','Ghufranaka…'],['Esqueci o Bismillah','Bismillahi awwalahu wa akhirahu'],['Antes de começar algo','Bismillahir rahmanir rahim'],['Antes de comer','Bismillahi wa ala barakatillah']]},
+{l:3,t:'Palavras do Fiqh',p:[['Fardh','Obrigatório, ordenado no Quran'],['Wajib','Obrigatório, a seguir ao fardh'],['Sunnah','O que o Nabi ﷺ disse, fez ou gostou'],['Nafl','Tem recompensa; se não fizer, não há pecado'],['Makruh','Detestável, deve ser evitado'],['Halal','Permitido'],['Haram','Proibido'],['Mustahab','Acção preferível']]}
+];
+const ORDERS=[
+{l:1,t:'Os 5 Salah do dia',s:['Fajr','Zuhr','Asr','Maghrib','Isha']},
+{l:1,t:'Os 5 pilares do Islam',s:['Iman','Salah','Saum','Zakat','Hajj']},
+{l:2,t:'Os passos do Wudhu',s:['Intenção e Bismillah','Lavar as mãos até aos punhos 3x','Limpar os dentes com miswak','Gargarejar 3x','Água nas narinas 3x','Lavar a face 3x','Lavar os braços até aos cotovelos 3x','Masah da cabeça, orelhas e nuca','Lavar os pés até aos tornozelos 3x','Dua depois do wudhu']},
+{l:2,t:'O Salah de 2 rakats',s:['Niyyah (intenção)','Takbir: Allahu Akbar','Sana','Ta\'awwuz e Tasmiyah','Surah Fatiha','Outra surah','Ruku','Qaumah','1º sajdah','Jalsah','2º sajdah','Tashahhud','Durud Ibrahim','Dua','Salam']},
+{l:2,t:'A vida do Nabi ﷺ',s:['Nasceu em Makkah','Casou com Khadijah aos 25 anos','Recebeu a profecia aos 40 anos','Foi viver para Madinah','Faleceu aos 63 anos']},
+{l:3,t:'Os passos do Ghussl',s:['Fazer a intenção','Lavar as mãos 3x','Lavar a najassat do corpo','Fazer istinja','Fazer wudhu','Água na cabeça e nos ombros 3x','Esfregar o corpo todo','Ver que nenhuma parte ficou seca']},
+{l:3,t:'Etiquetas da casa de banho',s:['Cobrir a cabeça','Bismillah e dua do lado de fora','Entrar com o pé esquerdo','Sair com o pé direito','Dua: Ghufranaka…','Lavar as mãos']}
+];
+const MODES={teste:{n:'Teste',d:'Só 1 tentativa por jogo',lim:1},revisao:{n:'Revisão',d:'Até 3 tentativas por jogo',lim:3},diversao:{n:'Diversão',d:'Tentativas ilimitadas',lim:0}};
+const modeOf=c=>MODES[c&&c.mode]?c.mode:'diversao';
+const skey=n=>(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'aluno';
+const modeSelect=(id,cur)=>el('select',{id},...Object.entries(MODES).map(([k,m])=>el('option',{value:k,selected:k===cur},m.n+' – '+m.d)));
+const KITABS=[{id:'zm',name:'Zaruratul Muslimin',d:'Aqaid, Fiqh, História, Duas e Surahs',ready:true},{id:'nasiha',name:'An-Nasiha',d:'Ainda estamos a preparar os jogos deste kitab.',ready:false}];
+const kitabName=id=>(KITABS.find(k=>k.id===(id||'zm'))||KITABS[0]).name;
+const LOCK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const lockIco=()=>{const d=el('div',{class:'ico',style:'background:#A8AB9C'});d.innerHTML=LOCK;return d};
+const kitabCards=(onPick,sel)=>el('div',{class:'grid'},KITABS.map(k=>k.ready?el('div',{class:'card',style:sel===k.id?'border:2px solid var(--g)':''},el('button',{class:'game',onclick:()=>onPick&&onPick(k.id)},el('div',{class:'ico',style:'background:#5C6A48;font-size:15px'},'كتاب'),el('div',null,el('b',null,k.name),el('div',{class:'muted small'},k.d),sel===k.id?el('span',{class:'pill',style:'margin-top:6px'},'Escolhido'):null))):el('div',{class:'card',style:'opacity:.75'},el('div',{class:'game',style:'cursor:default'},lockIco(),el('div',null,el('b',null,k.name),el('div',{class:'muted small'},k.d),el('span',{class:'pill',style:'margin-top:6px'},'Em breve'))))));
+const GAMES=[
+{id:'quiz',name:'Quiz',d:'Perguntas de escolha múltipla sobre o livro',k:'?',c:'#6E7B57'},
+{id:'vf',name:'Verdadeiro ou Falso',d:'Responde antes do tempo acabar',k:'V/F',c:'#9C8358'},
+{id:'pares',name:'Ligar Pares',d:'Liga cada palavra ao seu par',k:'⇄',c:'#6A88A0'},
+{id:'ordem',name:'Põe por Ordem',d:'Wudhu, Salah, pilares…',k:'1·2·3',c:'#A0705A'},
+{id:'memoria',name:'Memória',d:'Vira as cartas e encontra os pares',k:'▣',c:'#8A9773'},
+{id:'surahs',name:'Surahs, Kalimas e Duas',d:'Reconhece pelo começo',k:'۞',c:'#5C6A48'},
+{id:'relogio',name:'Contra o Relógio',d:'60 segundos: quantas acertas?',k:'60',c:'#9B6B43'}
+];
+const PGAMES=[
+{id:'equipas',name:'Quiz em Equipas',d:'A turma dividida em equipas responde à vez. Tu marcas os pontos.',k:'A·B',c:'#9C8358'},
+{id:'pvf',name:'Levanta-te ou Senta-te',d:'Verdadeiro: levantam-se. Falso: ficam sentados. Depois revelas a resposta.',k:'V/F',c:'#6E7B57'},
+{id:'pordem',name:'Põe por Ordem (todos)',d:'A turma diz a ordem e tu tocas nos cartões.',k:'1·2·3',c:'#A0705A'},
+{id:'sorteio',name:'Aluno Surpresa',d:'Sorteia um aluno e uma pergunta para ele.',k:'★',c:'#6A88A0'}
+];
+
+/* ================= utilitários ================= */
+const $app=document.getElementById('app');
+const el=(t,a,...c)=>{const e=document.createElement(t);for(const k in a||{}){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}for(const x of c.flat()){if(x==null||x===false)continue;e.append(x instanceof Node?x:document.createTextNode(String(x)))}return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const byLevel=(arr,lv,getL)=>arr.filter(x=>(getL?getL(x):x[0])<=lv);
+const pct=(s,m)=>m?Math.round(100*s/m):0;
+const KEYC=['#5C6A48','#9C8358','#6A88A0','#8A6F5A'];
+let timers=[];const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const tick=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};
+const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const countUp=(n,to,max)=>{if(RM()||to<=0){n.textContent=to+'/'+max;return}let v=0;const st=Math.max(1,Math.ceil(to/18));const t=tick(()=>{v=Math.min(to,v+st);n.textContent=v+'/'+max;if(v>=to)clearInterval(t)},45)};
+const confetti=()=>{if(RM())return;const C=['#8A9773','#B9C4A8','#D9C6A8','#C9D7E1','#E6DDCC','#5C6A48','#C2A77A'];const box=el('div',{class:'confetti','aria-hidden':'true'});
+ for(let k=0;k<70;k++)box.append(el('i',{style:'left:'+(Math.random()*100)+'%;background:'+C[k%C.length]+';animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+(Math.random()*0.5)+'s;transform:rotate('+(Math.random()*360)+'deg);'+(k%3?'':'border-radius:50%;width:10px;height:10px;')}));
+ document.body.append(box);setTimeout(()=>box.remove(),4000)};
+const fmtDate=ts=>new Date(ts).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const starPattern=()=>{const s='<svg class="pat" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><pattern id="st" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#5C6A48" stroke-width="1.3"><rect x="16" y="16" width="24" height="24"/><rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)"/><circle cx="28" cy="28" r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>';const d=document.createElement('div');d.innerHTML=s;return d.firstChild};
+
+/* ================= dados (modo de teste: guardado neste aparelho) =================
+   Na versão final esta camada liga-se à base de dados da administradora (Firebase).
+   Todas as funções são async para essa troca ser simples. */
+const KEY='zm-jogos-v1';let mem=null;
+const seed=()=>{const now=Date.now();const d={users:[
+ {id:'u0',username:'admin',password:'admin123',name:'Administradora',role:'admin',active:true},
+ {id:'u1',username:'apa.teste',password:'1234',name:'Apa (teste)',role:'teacher',active:true}],
+ classes:[{code:'TESTE1',name:'Turma de teste',teacherId:'u1',level:2,mode:'revisao',created:now}],scores:[]};
+ const names=['Aisha','Yusuf','Maryam','Ali','Fatima'];const pool=byLevel(MCQ,2).map(q=>q[1]);
+ names.forEach((n,i)=>GAMES.forEach((g,j)=>{if((i+j)%3===2)return;const max=g.id==='relogio'?12:10;const s=Math.max(2,Math.round(max*(0.45+((i*7+j*3)%6)/10)));
+  d.scores.push({classCode:'TESTE1',student:n,gameId:g.id,score:Math.min(s,max),max,wrong:sample(pool,Math.max(0,max-s)).slice(0,3),ts:now-((i+j)*3600e3)})}));
+ return d};
+const load=()=>{if(mem)return mem;try{const s=localStorage.getItem(KEY);if(s)mem=JSON.parse(s)}catch(e){}if(!mem||!mem.users){mem=seed();save()}return mem};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const sess={get(){try{return JSON.parse(localStorage.getItem('zm-sess')||'null')}catch(e){return sess._m||null}},set(v){sess._m=v;try{localStorage.setItem('zm-sess',JSON.stringify(v))}catch(e){}}};
+const myBest={k:'zm-best',all(){try{return JSON.parse(localStorage.getItem(this.k)||'{}')}catch(e){return{}}},list(code,name){const a=this.all(),pre=code+'|'+name.toLowerCase()+'|';return Object.keys(a).filter(k=>k.startsWith(pre)).map(k=>({gameId:k.slice(pre.length),...a[k]}))},add(code,name,game,score,max){try{const a=this.all(),k=code+'|'+name.toLowerCase()+'|'+game;if(!a[k]||pct(score,max)>pct(a[k].score,a[k].max))a[k]={score,max};localStorage.setItem(this.k,JSON.stringify(a))}catch(e){}}};
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;do{c=Array.from({length:5},()=>A[Math.floor(Math.random()*A.length)]).join('')}while(load().classes.some(x=>x.code===c));return c};
+const LOCAL={
+ async logout(){},
+ async setupAdmin(){throw new Error('Na versão de teste a administradora já existe: admin / admin123.')},
+ async changeOwnPassword(p){if(p.length<4)throw new Error('A senha precisa de 4 ou mais caracteres.');const x=load().users.find(z=>z.role==='admin');x.password=p;save()},
+ async login(u,p){const x=load().users.find(z=>z.username.toLowerCase()===u.trim().toLowerCase()&&z.password===p);if(!x)throw new Error('Nome de utilizador ou senha errados.');if(!x.active)throw new Error('Esta conta foi desactivada pela administradora.');return x},
+ async user(id){return load().users.find(z=>z.id===id)||null},
+ async teachers(){return load().users.filter(z=>z.role==='teacher')},
+ async createTeacher(name,username,password){const d=load();username=username.trim().toLowerCase();if(!name.trim()||!username||password.length<4)throw new Error('Preenche o nome, o utilizador e uma senha com 4 ou mais caracteres.');if(!/^[a-z0-9._-]+$/.test(username))throw new Error('O utilizador só pode ter letras, números, ponto ou traço.');if(d.users.some(z=>z.username===username))throw new Error('Esse nome de utilizador já existe.');d.users.push({id:'u'+Date.now(),username,password,name:name.trim(),role:'teacher',active:true});save()},
+ async setActive(id,v){const x=load().users.find(z=>z.id===id);if(x){x.active=v;save()}},
+ async resetPassword(id,p){if(p.length<4)throw new Error('A senha precisa de 4 ou mais caracteres.');const x=load().users.find(z=>z.id===id);if(x){x.password=p;save()}},
+ async classes(teacherId){const c=load().classes;return teacherId?c.filter(x=>x.teacherId===teacherId):c},
+ async getClass(code){return load().classes.find(x=>x.code===code.trim().toUpperCase())||null},
+ async createClass(teacherId,name,level,kitab,mode){if(!name.trim())throw new Error('Dá um nome à sala.');const code=newCode();load().classes.push({code,name:name.trim(),teacherId,level:+level,kitab:kitab||'zm',mode:mode||'revisao',created:Date.now()});save();return code},
+ async setLevel(code,level){const c=load().classes.find(x=>x.code===code);if(c){c.level=+level;save()}},
+ async setMode(code,mode){const c=load().classes.find(x=>x.code===code);if(c){c.mode=mode;save()}},
+ async attemptsUsed(code,key,game){const a=load().attempts||{};return a[code+'_'+key+'_'+game]||0},
+ async reserveAttempt(code,key,game,lim){const d=load();d.attempts=d.attempts||{};const k=code+'_'+key+'_'+game;const n=(d.attempts[k]||0)+1;if(n>lim)throw new Error('sem tentativas');d.attempts[k]=n;save();return n},
+ async deleteClass(code){const d=load();d.classes=d.classes.filter(x=>x.code!==code);d.scores=d.scores.filter(s=>s.classCode!==code);save()},
+ async addScore(rec){load().scores.push(rec);save()},
+ async scores(code){return load().scores.filter(s=>s.classCode===code)},
+ async addFeedback(r){const d=load();(d.feedback=d.feedback||[]).push({id:'f'+Date.now(),ts:Date.now(),...r});save()},
+ async feedback(){return (load().feedback||[]).slice().sort((a,b)=>b.ts-a.ts)},
+ async deleteFeedback(id){const d=load();d.feedback=(d.feedback||[]).filter(x=>x.id!==id);save()}
+};
+let API=LOCAL,DEMO=true;
+
+/* ================= BASE DE DADOS (Firebase) =================
+   Para ligar: cola aqui o firebaseConfig do teu projeto, por exemplo
+   const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
+   Com null, o site funciona em modo de teste (dados só neste aparelho). */
+const FIREBASE_CONFIG={apiKey:"AIzaSyAj8WtOf9Vi-biOJMv-71zkLuArRzjIIe4",authDomain:"jogos-makatib.firebaseapp.com",projectId:"jogos-makatib",storageBucket:"jogos-makatib.firebasestorage.app",messagingSenderId:"1051223331548",appId:"1:1051223331548:web:6228894b6a0784deebda19"};
+const FBV='10.12.2';
+const H=async(u,p)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zm|'+u+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const makeFB=async cfg=>{
+ const A=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-app.js');
+ const AU=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-auth.js');
+ const F=await import('https://www.gstatic.com/firebasejs/'+FBV+'/firebase-firestore.js');
+ const app=A.initializeApp(cfg);const auth=AU.getAuth(app);const db=F.getFirestore(app);
+ await new Promise(r=>{const un=AU.onAuthStateChanged(auth,()=>{un();r()})});
+ if(!auth.currentUser)await AU.signInAnonymously(auth);
+ const uid=()=>auth.currentUser.uid;const d=(...x)=>F.doc(db,...x);const col=n=>F.collection(db,n);
+ const ADMIN={id:'admin',username:'admin',name:'Administradora',role:'admin',active:true};
+ const clean=u=>(u||'').trim().toLowerCase();
+ const scoreQ=(t,code)=>F.query(col('scores'),F.where('teacherId','==',t),F.where('classCode','==',code));
+ return {
+  async login(u,p){u=clean(u);const role=u==='admin'?'admin':'teacher';const hash=await H(u,p);
+   try{await F.setDoc(d('sessions',uid()),{role,teacherId:role==='teacher'?u:'',hash,ts:Date.now()})}catch(e){throw new Error('Nome de utilizador ou senha errados (ou a conta foi desactivada).')}
+   if(role==='admin')return ADMIN;const x=await this.user(u);if(!x)throw new Error('Não foi possível entrar.');return x},
+  async logout(){try{await F.deleteDoc(d('sessions',uid()))}catch(e){}},
+  async setupAdmin(p){if(p.length<6)throw new Error('A senha precisa de 6 ou mais caracteres.');try{await F.setDoc(d('meta','admin'),{hash:await H('admin',p)})}catch(e){throw new Error('Já existe uma administradora. Entra com o utilizador admin.')}},
+  async changeOwnPassword(p){if(p.length<6)throw new Error('A senha precisa de 6 ou mais caracteres.');const hash=await H('admin',p);await F.setDoc(d('meta','admin'),{hash});await F.setDoc(d('sessions',uid()),{role:'admin',teacherId:'',hash,ts:Date.now()})},
+  async user(id){if(id==='admin'){try{await F.getDocs(F.query(col('users'),F.limit(1)));return ADMIN}catch(e){return null}}
+   try{const x=await F.getDoc(d('users',id));return x.exists()?{id:x.id,...x.data()}:null}catch(e){return null}},
+  async teachers(){const r=await F.getDocs(col('users'));return r.docs.map(x=>({id:x.id,...x.data()}))},
+  async createTeacher(name,username,password){username=clean(username);
+   if(!name.trim()||!username||password.length<6)throw new Error('Preenche o nome, o utilizador e uma senha com 6 ou mais caracteres.');
+   if(!/^[a-z0-9._-]+$/.test(username)||username==='admin')throw new Error('O utilizador só pode ter letras, números, ponto ou traço.');
+   if((await F.getDoc(d('users',username))).exists())throw new Error('Esse nome de utilizador já existe.');
+   const b=F.writeBatch(db);b.set(d('users',username),{name:name.trim(),username,role:'teacher',active:true,created:Date.now()});b.set(d('secrets',username),{hash:await H(username,password)});await b.commit()},
+  async setActive(id,v){await F.updateDoc(d('users',id),{active:v})},
+  async resetPassword(id,p){if(p.length<6)throw new Error('A senha precisa de 6 ou mais caracteres.');await F.setDoc(d('secrets',id),{hash:await H(id,p)})},
+  async classes(t){const r=await F.getDocs(t?F.query(col('classes'),F.where('teacherId','==',t)):col('classes'));return r.docs.map(x=>x.data()).sort((a,b)=>b.created-a.created)},
+  async getClass(code){code=(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{3,10}$/.test(code))return null;try{const x=await F.getDoc(d('classes',code));return x.exists()?x.data():null}catch(e){return null}},
+  async createClass(t,name,level,kitab,mode){if(!name.trim())throw new Error('Dá um nome à sala.');const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code;
+   for(let k=0;k<20;k++){code=Array.from({length:5},()=>AL[Math.floor(Math.random()*AL.length)]).join('');if(!(await F.getDoc(d('classes',code))).exists())break}
+   await F.setDoc(d('classes',code),{code,name:name.trim(),teacherId:t,level:+level,kitab:kitab||'zm',mode:mode||'revisao',created:Date.now()});return code},
+  async setLevel(code,level){await F.updateDoc(d('classes',code),{level:+level})},
+  async setMode(code,mode){await F.updateDoc(d('classes',code),{mode})},
+  async attemptsUsed(code,key,game,lim){let n=0;for(let k=1;k<=lim;k++){if((await F.getDoc(d('attempts',code+'_'+key+'_'+game+'_'+k))).exists())n=k;else break}return n},
+  async reserveAttempt(code,key,game,lim){for(let k=1;k<=lim;k++){const ref=d('attempts',code+'_'+key+'_'+game+'_'+k);if((await F.getDoc(ref)).exists())continue;await F.setDoc(ref,{classCode:code,key,gameId:game,n:k,ts:Date.now()});return k}throw new Error('sem tentativas')},
+  async scores(code){const c=await this.getClass(code);if(!c)return[];const r=await F.getDocs(scoreQ(c.teacherId,c.code));return r.docs.map(x=>x.data())},
+  async deleteClass(code){const c=await this.getClass(code);if(!c)return;const r=await F.getDocs(scoreQ(c.teacherId,c.code));try{const at=await F.getDocs(F.query(col('attempts'),F.where('classCode','==',c.code)));at.docs.forEach(x=>r.docs.push(x))}catch(e){}
+   for(let i=0;i<r.docs.length;i+=400){const b=F.writeBatch(db);r.docs.slice(i,i+400).forEach(x=>b.delete(x.ref));await b.commit()}await F.deleteDoc(d('classes',c.code))},
+  async addFeedback(r){await F.addDoc(col('feedback'),{type:r.type.slice(0,40),msg:r.msg.slice(0,2000),name:(r.name||'').slice(0,60),contact:(r.contact||'').slice(0,80),role:r.role||'visitante',ts:Date.now()})},
+  async feedback(){const r=await F.getDocs(col('feedback'));return r.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.ts-a.ts)},
+  async deleteFeedback(id){await F.deleteDoc(d('feedback',id))},
+  async addScore(rec){const c=await this.getClass(rec.classCode);if(!c)throw new Error('Sala não encontrada.');await F.addDoc(col('scores'),{...rec,student:rec.student.slice(0,40),teacherId:c.teacherId})}
+ }};
+
+/* ================= navegação ================= */
+let state={};
+const go=async(view,params)=>{clearTimers();state={view,...(params||{})};window.scrollTo(0,0);$app.replaceChildren();try{await VIEWS[view](params||{});if(!['play','proj'].includes(view))$app.append(el('footer',{class:'foot'},view!=='ideia'?el('div',{class:'idea'},el('b',null,'Tens ideia de um jogo?'),el('span',null,' Conta-nos e nós desenhamo-lo para pôr aqui no site. '),el('button',{class:'linkish',onclick:()=>go('ideia',{from:view})},'Enviar ideia')):null,el('div',null,'Desenhado por Eyah – khidmat ao Makatib Portugal')))}catch(e){console.error(e);$app.append(el('div',{class:'wrap'},el('p',{class:'err'},'Algo correu mal: '+e.message),el('button',{class:'btn',onclick:()=>go('home')},'Voltar ao início')))}};
+const demoBar=()=>!DEMO?document.createTextNode(''):el('div',{class:'demo'},'Versão de teste: os dados ficam guardados só neste aparelho. Entra como ',el('b',null,'admin / admin123'),' ou ',el('b',null,'apa.teste / 1234'),'. Código de sala: ',el('b',null,'TESTE1'));
+const header=(title,sub,right)=>{const b=el('div',{class:'band'});b.append(el('div',{class:'wrap'},el('div',{class:'top'},el('span',{class:'brand'},'Jogos do Kitab'),right||null),el('h1',{style:'margin-top:14px'},title),sub?el('p',{class:'lead'},sub):null));return b};
+const backBtn=(f,t)=>el('button',{class:'btn sec back',onclick:f},'← '+(t||'Voltar'));
+
+const VIEWS={};
+VIEWS.home=async()=>{
+ const s=sess.get();
+ if(s&&s.userId){const u=await API.user(s.userId);if(u&&u.active)return go(u.role==='admin'?'admin':'teacher')}
+ $app.append(demoBar(),header('Aprende o teu kitab a jogar','Jogos e quizzes para rever o que estudas no maktab: Zaruratul Muslimin e, em breve, An-Nasiha.'));
+ const w=el('div',{class:'wrap'});
+ w.append(el('div',{class:'choice'},
+  el('button',{class:'card',onclick:()=>go('join')},el('div',{class:'ico',style:'background:#9C8358'},'★'),el('h2',null,'Sou aluno'),el('span',{class:'muted'},'Tenho o código da minha sala e quero jogar.')),
+  el('button',{class:'card',onclick:()=>go('login')},el('div',{class:'ico',style:'background:#6E7B57'},'✎'),el('h2',null,'Sou professor'),el('span',{class:'muted'},'Molana, Apa ou professor: entra para ver as tuas salas e as pontuações.'))));
+ $app.append(w)};
+
+VIEWS.join=async()=>{
+ const s=sess.get()||{};const hc=(location.hash.match(/^#sala-([A-Za-z0-9]{3,10})$/)||[])[1];if(hc)s.student={code:hc.toUpperCase(),name:(s.student&&s.student.code===hc.toUpperCase()&&s.student.name)||''};
+ $app.append(header('Entrar na sala','Escreve o código que o teu professor te deu e o teu nome.'));
+ const code=el('input',{id:'code',autocomplete:'off',maxlength:8,style:'text-transform:uppercase;letter-spacing:3px;font-weight:700',value:(s.student&&s.student.code)||''});
+ const name=el('input',{id:'nm',maxlength:30,autocomplete:'name',value:(s.student&&s.student.name)||''});
+ const err=el('div',{class:'err'});
+ const f=el('form',{class:'card',style:'max-width:460px',onsubmit:async e=>{e.preventDefault();err.textContent='';const c=await API.getClass(code.value);if(!c){err.textContent='Não encontrei essa sala. Confirma o código com o teu professor.';return}const n=name.value.trim().replace(/\s+/g,' ');if(n.length<2){err.textContent='Escreve o teu nome.';return}sess.set({student:{code:c.code,name:n}});go('games')}},
+  el('label',{for:'code'},'Código da sala'),code,el('label',{for:'nm'},'O teu nome (primeiro e último)'),name,err,el('button',{class:'btn wide',type:'submit',style:'margin-top:8px'},'Entrar'));
+ $app.append(el('div',{class:'wrap'},backBtn(()=>go('home')),f))};
+
+VIEWS.games=async()=>{
+ const s=sess.get();if(!s||!s.student)return go('join');
+ const c=await API.getClass(s.student.code);if(!c){sess.set(null);return go('join')}
+ $app.append(header('Olá, '+s.student.name.split(' ')[0]+'!','Escolhe um jogo. Cada vez que jogas, o teu professor vê a tua pontuação.',el('button',{class:'btn ghost',onclick:()=>{sess.set({student:{code:s.student.code,name:''}});go('join')}},'Sair')));
+ const mine=myBest.list(c.code,s.student.name);
+ const w=el('div',{class:'wrap'},el('div',{class:'row',style:'margin-bottom:14px'},el('span',{class:'pill'},kitabName(c.kitab)),el('span',{class:'pill'},c.name),el('span',{class:'pill'},LEVELS[c.level])));
+ const g=el('div',{class:'grid'});
+ const md=MODES[modeOf(c)];const key=skey(s.student.name);const used={};if(md.lim)await Promise.all(GAMES.map(async x=>{used[x.id]=await API.attemptsUsed(c.code,key,x.id,md.lim)}));
+ w.firstChild.append(el('span',{class:'pill'},'Modo '+md.n+(md.lim?' · '+md.d:'')));
+ GAMES.forEach(x=>{const best=mine.filter(m=>m.gameId===x.id).sort((a,b)=>pct(b.score,b.max)-pct(a.score,a.max))[0];const left=md.lim?md.lim-(used[x.id]||0):null;
+  g.append(el('div',{class:'card'},el('button',{class:'game',onclick:()=>play(x.id,c.level,{code:c.code,student:s.student.name})},el('div',{class:'ico',style:'background:'+x.c},x.k),el('div',null,el('b',null,x.name),el('div',{class:'muted small'},x.d),best?el('div',{class:'small',style:'margin-top:4px;font-weight:700;color:var(--g)'},'O teu melhor: '+best.score+'/'+best.max):null,left!==null?el('div',{class:'small',style:'margin-top:4px;font-weight:700;color:'+(left>0?'var(--muted)':'var(--bad)')},left>0?(left===1?'Resta 1 tentativa':'Restam '+left+' tentativas'):'Já usaste todas as tentativas'):null))))});
+ w.append(g);$app.append(w)};
+
+VIEWS.login=async()=>{
+ $app.append(header('Entrar como professor','Usa o nome de utilizador e a senha que a administradora te deu.'));
+ const u=el('input',{id:'u',autocomplete:'username',autocapitalize:'none'}),p=el('input',{id:'p',type:'password',autocomplete:'current-password'}),err=el('div',{class:'err'});
+ $app.append(el('div',{class:'wrap'},backBtn(()=>go('home')),el('form',{class:'card',style:'max-width:460px',onsubmit:async e=>{e.preventDefault();try{const x=await API.login(u.value,p.value);sess.set({userId:x.id});go(x.role==='admin'?'admin':'teacher')}catch(ex){err.textContent=ex.message}}},
+  el('label',{for:'u'},'Nome de utilizador'),u,el('label',{for:'p'},'Senha'),p,err,el('button',{class:'btn wide',type:'submit'},'Entrar')),DEMO?null:el('p',{class:'small muted',style:'margin-top:18px'},'Administradora, primeira vez aqui? ',el('button',{class:'linkish',onclick:()=>go('setup')},'Criar a senha da administradora'))))};
+VIEWS.ideia=async({from,name,role})=>{
+ $app.append(header(role==='professor'?'Feedback e sugestões':'Tens uma ideia?',role==='professor'?'Conta-nos como está a correr, o que gostas e o que gostarias de mudar.':'Ideias de jogos, sugestões ou algo que não funciona: nós lemos tudo.'));
+ const tp=el('select',{id:'ft'},...(role==='professor'?['Como está a correr','Sugestão de mudança','Ideia de jogo','Algo não funciona']:['Ideia de jogo','Sugestão','Algo não funciona']).map(x=>el('option',{value:x},x)));
+ const nm=el('input',{id:'fn',maxlength:60,value:name||''}),ct=el('input',{id:'fc',maxlength:80,placeholder:'E-mail ou WhatsApp, se quiseres resposta'}),ms=el('textarea',{id:'fm',rows:6,maxlength:2000}),err=el('div',{class:'err'});
+ const back=()=>go(from&&VIEWS[from]&&!['play','proj','ideia'].includes(from)?from:'home');
+ const f=el('form',{class:'card',style:'max-width:560px',onsubmit:async e=>{e.preventDefault();err.textContent='';if(ms.value.trim().length<5){err.textContent='Escreve a tua mensagem.';return}
+  try{await API.addFeedback({type:tp.value,msg:ms.value.trim(),name:nm.value.trim(),contact:ct.value.trim(),role:role||'visitante'});f.replaceChildren(el('h2',null,'Jazak Allahu khairan!'),el('p',null,'Recebemos a tua mensagem.'),el('button',{class:'btn',type:'button',onclick:back},'Voltar'));confetti()}catch(ex){err.textContent='Não foi possível enviar. Verifica a internet e tenta outra vez.'}}},
+  el('label',{for:'ft',style:'margin-top:0'},'Sobre o quê?'),tp,el('label',{for:'fm'},'Mensagem'),ms,el('label',{for:'fn'},'Nome (opcional)'),nm,el('label',{for:'fc'},'Contacto (opcional)'),ct,err,el('button',{class:'btn wide',type:'submit'},'Enviar'));
+ $app.append(el('div',{class:'wrap'},backBtn(back),f))};
+VIEWS.setup=async()=>{
+ $app.append(header('Criar a senha da administradora','Faz isto só uma vez. Depois entras com o utilizador admin e esta senha.'));
+ const p1=el('input',{id:'s1',type:'password',autocomplete:'new-password'}),p2=el('input',{id:'s2',type:'password',autocomplete:'new-password'}),err=el('div',{class:'err'});
+ $app.append(el('div',{class:'wrap'},backBtn(()=>go('login')),el('form',{class:'card',style:'max-width:460px',onsubmit:async e=>{e.preventDefault();err.textContent='';if(p1.value!==p2.value){err.textContent='As senhas não são iguais.';return}try{await API.setupAdmin(p1.value);const x=await API.login('admin',p1.value);sess.set({userId:x.id});go('admin')}catch(ex){err.textContent=ex.message}}},el('label',{for:'s1'},'Nova senha (6 ou mais caracteres)'),p1,el('label',{for:'s2'},'Repete a senha'),p2,err,el('button',{class:'btn wide',type:'submit'},'Criar e entrar'))))};
+
+const logoutBtn=()=>el('button',{class:'btn ghost',onclick:async()=>{await API.logout();sess.set(null);go('home')}},'Sair');
+const me=async()=>{const s=sess.get();const u=s&&s.userId?await API.user(s.userId):null;if(!u||!u.active){sess.set(null);go('login');return null}return u};
+
+VIEWS.teacher=async()=>{
+ const u=await me();if(!u)return;
+ $app.append(demoBar(),header('Assalamu alaikum, '+u.name,'Como vão os teus alunos jogar hoje?',logoutBtn()));
+ const w=el('div',{class:'wrap'});
+ w.append(el('div',{class:'choice',style:'margin-top:0'},
+  el('button',{class:'card',onclick:()=>document.getElementById('salas').scrollIntoView({behavior:'smooth'})},el('div',{class:'ico',style:'background:#6E7B57'},'▯'),el('h3',null,'Cada aluno no seu telemóvel'),el('span',{class:'muted'},'Para aulas online ou presenciais. Os alunos entram com o código da sala e tu vês as pontuações de cada um.')),
+  el('button',{class:'card',onclick:()=>go('projMenu')},el('div',{class:'ico',style:'background:#9C8358'},'▭'),el('h3',null,'Jogar com a sala toda (projetor)'),el('span',{class:'muted'},'Para a sala de aula: jogos em ecrã grande, por equipas.'))));
+ w.append(el('div',{class:'sect'},el('h2',null,'Kitabs'),kitabCards()));
+ w.append(await classesSection(u));
+ w.append(el('div',{class:'sect'},el('h2',null,'Feedback'),el('div',{class:'card',style:'max-width:560px'},el('p',{style:'margin-top:0'},'Como está a correr? O que gostarias de mudar ou acrescentar? A tua opinião ajuda-nos a melhorar o site.'),el('button',{class:'btn',onclick:()=>go('ideia',{from:'teacher',name:u.name,role:'professor'})},'Dar feedback'))));
+ $app.append(w)};
+
+const classesSection=async(u,all)=>{
+ const sec=el('div',{class:'sect',id:'salas'},el('h2',null,all?'Todas as salas':'As minhas salas'));
+ const list=await API.classes(all?null:u.id);const teachers=all?await API.teachers():[];
+ const g=el('div',{class:'grid'});
+ for(const c of list){const sc=await API.scores(c.code);const n=new Set(sc.map(x=>x.student.toLowerCase())).size;const t=teachers.find(x=>x.id===c.teacherId);
+  g.append(el('div',{class:'card'},el('h3',null,c.name),t?el('div',{class:'muted small'},'Professor: '+t.name):null,el('div',{class:'code',style:'font-size:28px;margin:6px 0'},c.code),el('div',{class:'row small'},el('span',{class:'pill'},kitabName(c.kitab)),el('span',{class:'pill'},'Modo '+MODES[modeOf(c)].n),el('span',{class:'pill'},LEVELS[c.level]),el('span',{class:'muted'},n+' alunos · '+sc.length+' jogos feitos')),el('button',{class:'btn wide',style:'margin-top:12px',onclick:()=>go('cls',{code:c.code,from:all?'admin':'teacher'})},'Ver pontuações')))}
+ if(!list.length)g.append(el('div',{class:'card muted'},all?'Ainda não há salas.':'Ainda não tens salas. Cria a primeira aqui ao lado.'));
+ if(!all){const nm=el('input',{id:'cn',placeholder:'Ex.: Maktab 3ª classe',maxlength:40});const md=modeSelect('cm','revisao');const kb=el('select',{id:'ck'},...KITABS.map(k=>el('option',{value:k.id,disabled:!k.ready},k.name+(k.ready?'':' (em breve)'))));const lv=el('select',{id:'cl'},...[1,2,3].map(i=>el('option',{value:i,selected:i===2},LEVELS[i])));const err=el('div',{class:'err'});
+  g.append(el('form',{class:'card',onsubmit:async e=>{e.preventDefault();try{const code=await API.createClass(u.id,nm.value,lv.value,kb.value,md.value);go('cls',{code,from:'teacher',fresh:true})}catch(ex){err.textContent=ex.message}}},el('h3',null,'Criar nova sala'),el('label',{for:'cn'},'Nome da sala'),nm,el('label',{for:'ck'},'Kitab'),kb,el('label',{for:'cl'},'Idade dos alunos (nível)'),lv,el('label',{for:'cm'},'Modo dos jogos'),md,err,el('button',{class:'btn wide',type:'submit'},'Criar sala')))}
+ sec.append(g);return sec};
+
+VIEWS.cls=async({code,from,fresh})=>{
+ const u=await me();if(!u)return;const c=await API.getClass(code);if(!c||(u.role!=='admin'&&c.teacherId!==u.id))return go(u.role==='admin'?'admin':'teacher');
+ const sc=await API.scores(code);
+ $app.append(header(c.name,null,logoutBtn()));
+ const w=el('div',{class:'wrap'},backBtn(()=>go(from||'teacher')));
+ const lk=el('div',{class:'small',style:'margin-top:8px;overflow-wrap:anywhere'});const mdSel=modeSelect('md',modeOf(c));mdSel.addEventListener('change',async()=>{await API.setMode(code,mdSel.value)});
+ const lv=el('select',{id:'lv',onchange:async()=>{await API.setLevel(code,lv.value)}},...[1,2,3].map(i=>el('option',{value:i,selected:i===c.level},LEVELS[i])));
+ w.append(el('div',{class:'card'},fresh?el('p',{style:'margin-top:0;font-weight:700;color:var(--g)'},'Sala criada! Dá este código aos teus alunos:'):el('div',{class:'muted small'},'Código da sala'),el('div',{class:'code'},c.code),
+  el('div',{class:'row',style:'margin-top:6px'},el('span',{class:'pill'},'Kitab: '+kitabName(c.kitab))),el('p',{class:'small muted'},'Os alunos abrem este site, tocam em "Sou aluno" e escrevem o código e o nome.'),
+  el('label',{for:'lv'},'Nível (idade)'),lv,el('label',{for:'md'},'Modo dos jogos'),mdSel,el('p',{class:'small muted',style:'margin:6px 0 0'},'Teste: cada aluno só joga uma vez cada jogo. Revisão: até 3 vezes. Diversão: sem limite. Vês sempre a pontuação de cada tentativa.'),
+  el('div',{class:'row',style:'margin-top:14px'},el('button',{class:'btn gold',onclick:async()=>{const link=location.origin+location.pathname+'#sala-'+c.code;try{await navigator.clipboard.writeText(link);lk.textContent='Link copiado! Cola-o no WhatsApp ou no grupo da turma.'}catch(e){lk.textContent=link}}},'Copiar link para os alunos')),lk));
+ // tabela
+ const studs={};sc.forEach(s=>{const k=s.student.toLowerCase();(studs[k]=studs[k]||{name:s.student,list:[]}).list.push(s)});
+ const rows=Object.values(studs).sort((a,b)=>a.name.localeCompare(b.name));
+ const sec=el('div',{class:'sect'},el('h2',null,'Pontuações'),el('p',{class:'muted small',style:'margin-top:-6px'},'Melhor pontuação de cada aluno em cada jogo (e quantas vezes jogou). Toca no nome para ver tudo.'));
+ if(!rows.length)sec.append(el('div',{class:'card muted'},'Ainda nenhum aluno jogou nesta sala.'));
+ else{const tb=el('tbody');rows.forEach(r=>{const tds=GAMES.map(g=>{const l=r.list.filter(x=>x.gameId===g.id);if(!l.length)return el('td',{class:'n muted'},'–');const b=l.reduce((a,x)=>pct(x.score,x.max)>pct(a.score,a.max)?x:a);const p=pct(b.score,b.max);return el('td',{class:'n'},el('span',{class:'sc '+(p>=75?'s3':p>=50?'s2':'s1')},b.score+'/'+b.max),el('div',{class:'small muted'},l.length+'×'))});
+   const avg=Math.round(r.list.reduce((a,x)=>a+pct(x.score,x.max),0)/r.list.length);
+   tb.append(el('tr',null,el('td',null,el('button',{class:'linkish',onclick:()=>go('stud',{code,name:r.name,from})},r.name)),...tds,el('td',{class:'n'},el('b',null,avg+'%'))))});
+  sec.append(el('div',{class:'card scroll',style:'padding:6px 8px'},el('table',null,el('thead',null,el('tr',null,el('th',null,'Aluno'),...GAMES.map(g=>el('th',{class:'n'},g.name)),el('th',{class:'n'},'Média'))),tb)))}
+ w.append(sec);
+ // mais erradas
+ const cnt={};sc.forEach(s=>(s.wrong||[]).forEach(q=>cnt[q]=(cnt[q]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ if(top.length)w.append(el('div',{class:'sect'},el('h2',null,'O que mais erraram'),el('p',{class:'muted small',style:'margin-top:-6px'},'Bom para rever na próxima aula.'),el('div',{class:'card'},...top.map(([q,n])=>el('div',{class:'row',style:'justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap'},el('span',null,q),el('span',{class:'pill'},n+'×'))))));
+ // apagar
+ const del=el('button',{class:'btn sec',onclick:async()=>{if(del.dataset.c){await API.deleteClass(code);go(from||'teacher')}else{del.dataset.c=1;del.textContent='Toca outra vez para apagar a sala e todas as pontuações'}}},'Apagar esta sala');
+ w.append(el('div',{class:'sect'},del));$app.append(w)};
+
+VIEWS.stud=async({code,name,from})=>{
+ const u=await me();if(!u)return;const c=await API.getClass(code);if(!c||(u.role!=='admin'&&c.teacherId!==u.id))return go('teacher');
+ const l=(await API.scores(code)).filter(s=>s.student.toLowerCase()===name.toLowerCase()).sort((a,b)=>b.ts-a.ts);
+ $app.append(header(name,c.name,logoutBtn()));
+ const tb=el('tbody');l.forEach(s=>{const g=GAMES.find(x=>x.id===s.gameId);const p=pct(s.score,s.max);tb.append(el('tr',null,el('td',null,fmtDate(s.ts)),el('td',null,g?g.name:s.gameId),el('td',{class:'n'},s.attempt?s.attempt+'ª':'—'),el('td',{class:'n'},el('span',{class:'sc '+(p>=75?'s3':p>=50?'s2':'s1')},s.score+'/'+s.max)),el('td',{style:'white-space:normal;min-width:200px',class:'small muted'},(s.wrong||[]).join(' · ')||'—')))});
+ $app.append(el('div',{class:'wrap'},backBtn(()=>go('cls',{code,from})),el('div',{class:'card scroll',style:'padding:6px 8px'},el('table',null,el('thead',null,el('tr',null,el('th',null,'Quando'),el('th',null,'Jogo'),el('th',{class:'n'},'Tentativa'),el('th',{class:'n'},'Pontos'),el('th',null,'Errou'))),tb))))};
+
+VIEWS.admin=async()=>{
+ const u=await me();if(!u)return;if(u.role!=='admin')return go('teacher');
+ $app.append(demoBar(),header('Painel da administradora','Aqui crias as contas dos professores e vês todas as salas e pontuações.',logoutBtn()));
+ const w=el('div',{class:'wrap'});
+ w.append(el('div',{class:'row'},el('button',{class:'btn gold',onclick:()=>go('projMenu')},'Abrir modo projetor')));
+ const ts=await API.teachers();const allC=await API.classes();
+ const sec=el('div',{class:'sect'},el('h2',null,'Professores'));const g=el('div',{class:'grid'});
+ ts.forEach(t=>{const n=allC.filter(c=>c.teacherId===t.id).length;const np=el('input',{type:'text',placeholder:'Nova senha',style:'margin-top:8px'});const msg=el('div',{class:'small'});
+  g.append(el('div',{class:'card',style:t.active?'':'opacity:.6'},el('h3',null,t.name),el('div',{class:'muted small'},'Utilizador: ',el('b',null,t.username),' · '+n+' salas'),
+   el('div',{class:'row',style:'margin-top:10px'},el('button',{class:'btn sec',onclick:async()=>{await API.setActive(t.id,!t.active);go('admin')}},t.active?'Desactivar':'Reactivar')),
+   np,el('button',{class:'linkish',style:'margin-top:6px',onclick:async()=>{try{await API.resetPassword(t.id,np.value);msg.textContent='Senha mudada.';np.value=''}catch(ex){msg.textContent=ex.message}}},'Mudar senha'),msg))});
+ const nm=el('input',{id:'tn',placeholder:'Ex.: Molana Ismail',maxlength:40}),us=el('input',{id:'tu',placeholder:'Ex.: molana.ismail',autocapitalize:'none',maxlength:30}),pw=el('input',{id:'tp',type:'text',maxlength:30}),err=el('div',{class:'err'});
+ g.append(el('form',{class:'card',onsubmit:async e=>{e.preventDefault();try{await API.createTeacher(nm.value,us.value,pw.value);go('admin')}catch(ex){err.textContent=ex.message}}},el('h3',null,'Criar professor'),el('label',{for:'tn'},'Nome (como aparece)'),nm,el('label',{for:'tu'},'Nome de utilizador'),us,el('label',{for:'tp'},'Senha'),pw,err,el('button',{class:'btn wide',type:'submit'},'Criar conta'),el('p',{class:'small muted'},'Senha com 6 ou mais caracteres. Depois entrega o utilizador e a senha ao professor.')));
+ sec.append(g);
+ const fbs=await API.feedback();const fsec=el('div',{class:'sect'},el('h2',null,'Feedback e ideias'));
+ if(!fbs.length)fsec.append(el('div',{class:'card muted'},'Ainda não há mensagens.'));
+ fbs.forEach(f=>{const del=el('button',{class:'linkish',onclick:async()=>{if(del.dataset.c){await API.deleteFeedback(f.id);go('admin')}else{del.dataset.c=1;del.textContent='Toca outra vez para apagar'}}},'Apagar');
+  fsec.append(el('div',{class:'card',style:'margin-bottom:10px'},el('div',{class:'row'},el('span',{class:'pill'},f.type),el('span',{class:'pill'},f.role),el('span',{class:'muted small'},fmtDate(f.ts))),el('p',{style:'white-space:pre-wrap'},f.msg),el('div',{class:'small muted'},(f.name||'Sem nome')+(f.contact?' · '+f.contact:'')),del))});
+ const op=el('input',{id:'op',type:'password',autocomplete:'new-password'}),om=el('div',{class:'small',style:'margin-top:6px'});
+ w.append(sec,fsec,await classesSection(u,true),el('div',{class:'sect'},el('h2',null,'A minha senha'),el('form',{class:'card',style:'max-width:420px',onsubmit:async e=>{e.preventDefault();try{await API.changeOwnPassword(op.value);op.value='';om.textContent='Senha mudada.'}catch(ex){om.textContent=ex.message}}},el('label',{for:'op',style:'margin-top:0'},'Nova senha da administradora'),op,el('button',{class:'btn',type:'submit',style:'margin-top:10px'},'Mudar senha'),om)));$app.append(w)};
+
+/* ================= jogos individuais ================= */
+const play=(id,level,ctx)=>go('play',{id,level,ctx});
+VIEWS.play=async({id,level,ctx})=>{
+ const g=GAMES.find(x=>x.id===id);
+ const box=el('div',{class:'play'});const head=el('div',{class:'row',style:'justify-content:space-between'},el('button',{class:'btn sec',onclick:()=>go('games')},'✕ Sair'),el('b',{class:'ttl',style:'font-size:20px'},g.name));
+ const bar=el('div',{class:'bar'},el('i',{style:'width:0%'}));const body=el('div');box.append(head,bar,body);$app.append(box);
+ const setP=f=>bar.firstChild.style.width=Math.round(f*100)+'%';
+ const c=await API.getClass(ctx.code);const mode=modeOf(c);const md=MODES[mode];let attempt=null;
+ if(md.lim){try{attempt=await API.reserveAttempt(ctx.code,skey(ctx.student),id,md.lim)}catch(e){body.replaceChildren(el('div',{class:'result'},el('div',{class:'q'},'Já fizeste este jogo'),el('p',null,'Esta sala está em modo '+md.n+': '+md.d.toLowerCase()+'.'),el('button',{class:'btn',onclick:()=>go('games')},'Escolher outro jogo')));return}
+  head.append(el('span',{class:'pill',style:'margin-left:auto'},'Tentativa '+attempt+' de '+md.lim))}
+ const finish=async(score,max,wrong)=>{clearTimers();max=Math.max(max,1);myBest.add(ctx.code,ctx.student,id,score,max);let sent=true;try{await API.addScore({classCode:ctx.code,student:ctx.student,gameId:id,score,max,wrong:[...new Set(wrong)].slice(0,12),attempt,mode,ts:Date.now()})}catch(e){console.error(e);sent=false}
+  const canAgain=!md.lim||attempt<md.lim;resultView(g,score,max,canAgain?()=>play(id,level,ctx):null,sent,md.lim?'Tentativa '+attempt+' de '+md.lim+(canAgain?'':' · já usaste todas'):'')};
+ RUN[id](body,level,setP,finish)};
+const resultView=(g,score,max,again,sent=true,note='')=>{$app.replaceChildren();const p=pct(score,max);const st=p>=90?3:p>=60?2:p>=30?1:0;const bigN=el('div',{class:'big'},'0/'+max);countUp(bigN,score,max);if(st>=2)later(confetti,300);
+ const msg=['Continua a estudar, vais conseguir, in sha Allah!','Bom esforço! Mais um pouco de revisão.','Muito bem, masha Allah!','Excelente, masha Allah! Perfeito!'][st];
+ $app.append(el('div',{class:'play result'},el('div',{class:'ttl',style:'font-size:22px'},g.name),el('div',{class:'stars',style:'margin:14px 0'},[0,1,2].map(k=>el('span',{style:'animation-delay:'+(0.25+k*0.22)+'s'},k<st?'★':'☆'))),bigN,el('p',{style:'font-size:18px;font-weight:700'},msg),note?el('p',{class:'small',style:'font-weight:700'},note):null,el('p',{class:'muted small'},sent?'A tua pontuação já foi enviada ao professor.':'Não consegui enviar a pontuação. Verifica a internet.'),
+  el('div',{class:'row',style:'justify-content:center;margin-top:16px'},again?el('button',{class:'btn',onclick:again},'Jogar outra vez'):null,el('button',{class:'btn sec',onclick:()=>go('games')},'Outros jogos'))))};
+
+const mcqRunner=(body,qs,nOpt,setP,finish,opts={})=>{let i=0,score=0;const wrong=[];
+ const show=()=>{if(i>=qs.length)return finish(score,qs.length,wrong);setP(i/qs.length);const q=qs[i];const options=shuffle([q[2],...sample(q.slice(3),nOpt-1)]);let locked=false;
+  const btns=options.map((o,j)=>el('button',{class:'opt',onclick:()=>{if(locked)return;locked=true;const ok=o===q[2];if(ok)score++;else wrong.push(q[1]);btns.forEach(b=>{b.classList.add('done');if(b.dataset.v===q[2])b.classList.add('ok')});if(!ok)btns[j].classList.add('bad');later(()=>{i++;show()},ok?800:1600)}},el('span',{class:'k',style:'background:'+KEYC[j]},'ABCD'[j]),o));
+  btns.forEach((b,j)=>b.dataset.v=options[j]);
+  body.replaceChildren(el('div',{class:'muted small'},'Pergunta '+(i+1)+' de '+qs.length+' · '+score+' certas'),el('div',{class:'q'},q[1]),el('div',{class:'opts'},btns))};show()};
+
+const RUN={
+ quiz(body,lv,setP,finish){mcqRunner(body,sample(byLevel(MCQ,lv),10),lv===1?3:4,setP,finish)},
+ surahs(body,lv,setP,finish){const p=byLevel(SURAHS,lv);mcqRunner(body,sample(p,Math.min(8,p.length)),lv===1?3:4,setP,finish)},
+ vf(body,lv,setP,finish){const qs=sample(byLevel(TF,lv),10);let i=0,score=0;const wrong=[];const T=lv===1?12:10;
+  const show=()=>{clearTimers();if(i>=qs.length)return finish(score,qs.length,wrong);setP(i/qs.length);const q=qs[i];let left=T,locked=false;const tm=el('span',{class:'timer'},left+'s');
+   const answer=v=>{if(locked)return;locked=true;clearTimers();const ok=v===q[2];if(ok)score++;else wrong.push(q[1]);b1.classList.add('done');b0.classList.add('done');(q[2]?b1:b0).classList.add('ok');if(v!==null&&!ok)(v?b1:b0).classList.add('bad');if(v===null)tm.textContent='Tempo!';later(()=>{i++;show()},ok?800:1500)};
+   const b1=el('button',{class:'opt',onclick:()=>answer(1)},'✓ Verdadeiro'),b0=el('button',{class:'opt',onclick:()=>answer(0)},'✕ Falso');
+   body.replaceChildren(el('div',{class:'row',style:'justify-content:space-between'},el('span',{class:'muted small'},(i+1)+' de '+qs.length+' · '+score+' certas'),tm),el('div',{class:'q'},q[1]),el('div',{class:'tf'},b1,b0));
+   tick(()=>{left--;tm.textContent=left+'s';if(left<=0)answer(null)},1000)};show()},
+ pares(body,lv,setP,finish){const sets=sample(byLevel(PAIRS,lv,x=>x.l),3);const per=lv===1?4:5;let r=0,score=0,max=0;const wrong=[];
+  const round=()=>{if(r>=sets.length)return finish(score,max,wrong);setP(r/sets.length);const set=sets[r];const ps=sample(set.p,per);max+=ps.length;let sel=null,done=0;const missed=new Set();
+   const L=ps.map(p=>el('button',{class:'opt',onclick:()=>{if(L[ps.indexOf(p)].classList.contains('ok'))return;L.forEach(b=>b.classList.remove('sel'));sel=p;L[ps.indexOf(p)].classList.add('sel')}},p[0]));
+   const R=shuffle(ps).map(p=>{const b=el('button',{class:'opt',onclick:()=>{if(!sel||b.classList.contains('ok'))return;const lb=L[ps.indexOf(sel)];if(p===sel){lb.classList.remove('sel');lb.classList.add('ok','done');b.classList.add('ok','done');if(!missed.has(sel))score++;done++;sel=null;if(done===ps.length)later(()=>{r++;round()},700)}else{missed.add(sel);wrong.push(set.t+': '+sel[0]);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake','bad');later(()=>b.classList.remove('bad'),500)}}},p[1]);return b});
+   body.replaceChildren(el('div',{class:'muted small'},'Ronda '+(r+1)+' de '+sets.length+' · '+set.t),el('div',{class:'q',style:'font-size:20px'},'Toca numa palavra à esquerda e depois no seu par à direita.'),el('div',{class:'cols'},el('div',{class:'opts'},L),el('div',{class:'opts'},R)))};round()},
+ ordem(body,lv,setP,finish){const sets=sample(byLevel(ORDERS,lv,x=>x.l),3);const per=lv===1?5:lv===2?6:7;let r=0,score=0,max=0;const wrong=[];
+  const round=()=>{if(r>=sets.length)return finish(score,max,wrong);setP(r/sets.length);const set=sets[r];let steps=set.s;if(steps.length>per){const idx=sample(steps.map((_,i)=>i),per).sort((a,b)=>a-b);steps=idx.map(i=>set.s[i])}max+=steps.length;let next=0;const missed=new Set();const placed=el('div',{class:'placed'});
+   const cards=shuffle(steps).map(s=>{const b=el('button',{class:'opt',onclick:()=>{if(b.classList.contains('done'))return;if(s===steps[next]){b.remove();placed.append(el('div',null,el('span',null,(next+1)+'.'),s));if(!missed.has(next))score++;next++;if(next===steps.length)later(()=>{r++;round()},900)}else{if(!missed.has(next)){missed.add(next);wrong.push(set.t+': '+steps[next])}b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake','bad');later(()=>b.classList.remove('bad'),500)}}},s);return b});
+   body.replaceChildren(el('div',{class:'muted small'},'Ronda '+(r+1)+' de '+sets.length),el('div',{class:'q'},set.t+': toca pela ordem certa'),placed,el('div',{class:'opts'},cards))};round()},
+ memoria(body,lv,setP,finish){const n=lv===1?4:6;const all=byLevel(PAIRS,lv,x=>x.l).flatMap(s=>s.p).filter(p=>p[0].length<=26&&p[1].length<=30);const ps=sample(all,n);
+  const cards=shuffle(ps.flatMap((p,i)=>[{t:p[0],i},{t:p[1],i}]));let open=[],got=0,moves=0,lock=false;
+  const info=el('div',{class:'muted small'});const upd=()=>info.textContent=moves+' jogadas · '+got+' de '+n+' pares';
+  const els=cards.map((c,k)=>{const b=el('button',{class:'mc back','aria-label':'carta',onclick:()=>{if(lock||open.includes(k)||b.classList.contains('got'))return;b.classList.remove('back');b.textContent=c.t;b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip');open.push(k);if(open.length===2){moves++;const[a,d]=open;if(cards[a].i===cards[d].i){els[a].classList.add('got');els[d].classList.add('got');[a,d].forEach(x=>{els[x].classList.remove('flip');void els[x].offsetWidth;els[x].classList.add('pop')});got++;open=[];setP(got/n);upd();if(got===n)later(()=>finish(Math.max(1,10-Math.max(0,Math.ceil((moves-n)/2))),10,[]),700)}else{lock=true;upd();later(()=>{[a,d].forEach(x=>{els[x].classList.add('back');els[x].textContent=''});open=[];lock=false},1100)}}}});return b});
+  upd();body.replaceChildren(el('div',{class:'q',style:'font-size:20px'},'Vira duas cartas de cada vez e encontra os pares.'),info,el('div',{class:'mem',style:'margin-top:12px'},els))},
+ relogio(body,lv,setP,finish){const pool=shuffle([...byLevel(MCQ,lv).map(q=>({q:q[1],a:q[2],o:shuffle([q[2],...sample(q.slice(3),lv===1?2:3)])})),...byLevel(TF,lv).map(q=>({q:q[1],a:q[2]?'Verdadeiro':'Falso',o:['Verdadeiro','Falso']}))]);
+  let i=0,score=0,answered=0,left=60;const wrong=[];const tm=el('span',{class:'timer'},'60s'),sc=el('b',null,'0 certas');const qbox=el('div');
+  const show=()=>{const q=pool[i%pool.length];let locked=false;const btns=q.o.map((o,j)=>el('button',{class:'opt',onclick:()=>{if(locked)return;locked=true;answered++;const ok=o===q.a;if(ok)score++;else wrong.push(q.q);btns[j].classList.add(ok?'ok':'bad');sc.textContent=score+' certas';later(()=>{i++;show()},ok?250:700)}},el('span',{class:'k',style:'background:'+KEYC[j]},'ABCD'[j]),o));qbox.replaceChildren(el('div',{class:'q'},q.q),el('div',{class:'opts'},btns))};
+  body.replaceChildren(el('div',{class:'row',style:'justify-content:space-between'},sc,tm),qbox);show();
+  tick(()=>{left--;tm.textContent=left+'s';setP((60-left)/60);if(left<=0)finish(score,Math.max(answered,score),wrong)},1000)}
+};
+
+/* ================= modo projetor ================= */
+VIEWS.projMenu=async()=>{const u=await me();if(!u)return;
+ $app.append(header('Jogar com a sala toda','Liga o projetor ou a TV, escolhe a idade e o jogo. Estes jogos não guardam pontuações individuais.',logoutBtn()));
+ const lv=el('select',{id:'plv'},...[1,2,3].map(i=>el('option',{value:i,selected:i===2},LEVELS[i])));
+ const w=el('div',{class:'wrap'},backBtn(()=>go(u.role==='admin'?'admin':'teacher')),el('div',{class:'card',style:'max-width:420px;margin-bottom:16px'},el('label',{for:'plv',style:'margin-top:0'},'Idade dos alunos'),lv),el('h2',{style:'margin:8px 0 12px'},'Kitab'),kitabCards(null,'zm'),el('h2',{style:'margin:24px 0 12px'},'Jogos'));
+ const g=el('div',{class:'grid'});PGAMES.forEach(x=>g.append(el('div',{class:'card'},el('button',{class:'game',onclick:()=>go('proj',{id:x.id,level:+lv.value,u})},el('div',{class:'ico',style:'background:'+x.c},x.k),el('div',null,el('b',null,x.name),el('div',{class:'muted small'},x.d))))));
+ w.append(g);$app.append(w)};
+const fsBtn=()=>el('button',{class:'btn sec',onclick:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}},'⛶ Ecrã inteiro');
+VIEWS.proj=async({id,level,u})=>{const g=PGAMES.find(x=>x.id===id);const P=el('div',{class:'proj'});const body=el('div');
+ P.append(el('div',{class:'row',style:'justify-content:space-between'},el('button',{class:'btn sec',onclick:()=>go('projMenu')},'← Jogos'),el('b',{class:'ttl',style:'font-size:clamp(20px,2.4vw,30px)'},g.name),fsBtn()),body);$app.append(P);PRUN[id](body,level)};
+const PRUN={
+ equipas(body,lv){const nIn=el('select',{id:'nt'},...[2,3,4].map(n=>el('option',{value:n},n+' equipas')));const qIn=el('select',{id:'nq'},...[10,15,20].map(n=>el('option',{value:n},n+' perguntas')));
+  body.replaceChildren(el('div',{style:'max-width:460px;margin:6vh auto;text-align:center'},el('div',{class:'huge',style:'font-size:clamp(34px,5vw,60px)'},'Divide a turma em equipas'),el('div',{class:'row',style:'justify-content:center'},nIn,qIn),el('button',{class:'btn gold wide',style:'margin-top:16px;font-size:20px',onclick:()=>start(+nIn.value,+qIn.value)},'Começar')));
+  const start=(nt,nq)=>{const names=['Equipa Verde','Equipa Dourada','Equipa Coral','Equipa Azul'].slice(0,nt);const pts=names.map(()=>0);const qs=sample([...byLevel(MCQ,lv),...byLevel(SURAHS,lv)],nq);let i=0;
+   let bump=-1;const teamsEl=()=>el('div',{class:'teams'},names.map((n,k)=>el('div',{class:'team'+(k===i%nt?' on':''),style:'color:'+['#B9C4A8','#D9C6A8','#C9D7E1','#E6DDCC'][k]},n,el('b',{class:k===bump?'bump':null},pts[k]))));
+   const show=()=>{if(i>=qs.length){const mx=Math.max(...pts);const win=names.filter((_,k)=>pts[k]===mx);confetti();body.replaceChildren(teamsEl(),el('div',{class:'huge'},win.length>1?'Empate!':win[0]+' ganhou!'),el('div',{class:'verdict',style:'font-size:clamp(28px,4vw,50px)'},'Masha Allah, muito bem a todos!'),el('div',{class:'row',style:'justify-content:center;margin-top:3vh'},el('button',{class:'btn gold',onclick:()=>PRUN.equipas(body,lv)},'Jogar outra vez')));return}
+    const q=qs[i];const t=i%nt;const options=shuffle([q[2],...sample(q.slice(3),3)]);let locked=false;
+    const btns=options.map((o,j)=>el('button',{class:'opt',onclick:()=>{if(locked)return;locked=true;const ok=o===q[2];if(ok){pts[t]++;bump=t}btns.forEach((b,k)=>{if(options[k]===q[2])b.classList.add('ok')});if(!ok)btns[j].classList.add('bad');nx.disabled=false;tbox.replaceChildren(teamsEl());bump=-1}},el('span',{class:'k',style:'background:'+KEYC[j]},'ABCD'[j]),o));
+    const tbox=el('div',null,teamsEl());const nx=el('button',{class:'btn gold',disabled:true,onclick:()=>{i++;show()}},i+1<qs.length?'Próxima pergunta →':'Ver resultado');
+    const rev=el('button',{class:'btn sec',onclick:()=>{if(locked)return;locked=true;btns.forEach((b,k)=>{if(options[k]===q[2])b.classList.add('ok')});nx.disabled=false}},'Mostrar resposta (sem pontos)');
+    body.replaceChildren(tbox,el('div',{style:'margin-top:2vh;opacity:.8;font:600 18px Fredoka'},'Pergunta '+(i+1)+' de '+qs.length+' · vez da '+names[t]),el('div',{class:'q'},q[1]),el('div',{class:'opts'},btns),el('div',{class:'row',style:'justify-content:flex-end;margin-top:2vh'},rev,nx))};show()}},
+ pvf(body,lv){const qs=sample(byLevel(TF,lv),12);let i=0;
+  const show=()=>{clearTimers();if(i>=qs.length){body.replaceChildren(el('div',{class:'huge'},'Fim! Masha Allah!'),el('div',{class:'row',style:'justify-content:center'},el('button',{class:'btn gold',onclick:()=>PRUN.pvf(body,lv)},'Outra vez')));return}
+   const q=qs[i];let left=10;const tm=el('div',{class:'verdict',style:'color:var(--champ);font-size:clamp(36px,5vw,70px)'},left);const ans=el('div',{class:'verdict',style:'min-height:1.2em'});
+   const reveal=()=>{clearTimers();tm.textContent='';ans.textContent=q[2]?'✓ Verdadeiro':'✕ Falso';ans.style.color=q[2]?'#D4E0BF':'#EFCFC6';rv.disabled=true;nx.disabled=false};
+   const rv=el('button',{class:'btn sec',onclick:reveal},'Revelar já');const nx=el('button',{class:'btn gold',disabled:true,onclick:()=>{i++;show()}},'Próxima →');
+   body.replaceChildren(el('div',{style:'text-align:center;opacity:.85;font:600 clamp(18px,2vw,26px) Fredoka;margin-top:2vh'},'Verdadeiro: levantem-se! · Falso: fiquem sentados!  ('+(i+1)+'/'+qs.length+')'),el('div',{class:'huge'},q[1]),tm,ans,el('div',{class:'row',style:'justify-content:center;margin-top:2vh'},rv,nx));
+   tick(()=>{left--;tm.textContent=left;if(left<=0)reveal()},1000)};show()},
+ pordem(body,lv){const sets=shuffle(byLevel(ORDERS,lv,x=>x.l));let r=0;
+  const round=()=>{const set=sets[r%sets.length];const per=lv===1?5:lv===2?7:8;let steps=set.s;if(steps.length>per){const idx=sample(steps.map((_,i)=>i),per).sort((a,b)=>a-b);steps=idx.map(i=>set.s[i])}let next=0,miss=0;const placed=el('div',{class:'placed'});const info=el('div',{style:'font:600 20px Fredoka;opacity:.85'},'Erros: 0');
+   const cards=shuffle(steps).map(s=>{const b=el('button',{class:'opt',onclick:()=>{if(s===steps[next]){b.remove();placed.append(el('div',null,el('span',null,(next+1)+'.'),s));next++;if(next===steps.length){info.textContent='Masha Allah! Ordem completa com '+miss+' erros.';confetti()}}else{miss++;info.textContent='Erros: '+miss;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake','bad');later(()=>b.classList.remove('bad'),600)}}},s);return b});
+   body.replaceChildren(el('div',{class:'q'},set.t),info,el('div',{class:'cards',style:'margin-top:2vh'},placed,el('div',{class:'opts',style:'grid-template-columns:1fr'},cards)),el('div',{class:'row',style:'justify-content:flex-end;margin-top:2vh'},el('button',{class:'btn gold',onclick:()=>{r++;round()}},'Outro tema →')))};round()},
+ sorteio(body,lv){const ta=el('textarea',{id:'ns',rows:6,placeholder:'Um nome por linha'});
+  const s=sess.get();const fill=async()=>{if(!s||!s.userId)return;const u=await API.user(s.userId);const cl=await API.classes(u.role==='admin'?null:u.id);const set=new Set();for(const c of cl)(await API.scores(c.code)).forEach(x=>set.add(x.student));if(set.size&&!ta.value)ta.value=[...set].join('\n')};
+  const pool=shuffle([...byLevel(MCQ,lv),...byLevel(SURAHS,lv)]);let qi=0;
+  body.replaceChildren(el('div',{style:'max-width:560px;margin:4vh auto'},el('div',{class:'huge',style:'font-size:clamp(30px,4.5vw,54px);margin:0 0 2vh'},'Quem vai responder?'),el('label',{for:'ns',style:'color:#F8F5EB'},'Nomes dos alunos (já preenchi com os alunos das tuas salas, se houver)'),ta,el('button',{class:'btn gold wide',style:'margin-top:14px;font-size:20px',onclick:()=>{const names=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!names.length){ta.focus();return}spin(names)}},'Sortear')));fill();
+  const spin=names=>{clearTimers();const nm=el('div',{class:'namebig'},'…');body.replaceChildren(nm);let k=0;const t=tick(()=>{nm.textContent=names[k++%names.length]},80);
+   later(()=>{clearInterval(t);const who=names[Math.floor(Math.random()*names.length)];nm.textContent=who;const q=pool[qi++%pool.length];const options=shuffle([q[2],...sample(q.slice(3),3)]);let locked=false;
+    const btns=options.map((o,j)=>el('button',{class:'opt',onclick:()=>{if(locked)return;locked=true;btns.forEach((b,x)=>{if(options[x]===q[2])b.classList.add('ok')});if(o!==q[2])btns[j].classList.add('bad')}},el('span',{class:'k',style:'background:'+KEYC[j]},'ABCD'[j]),o));
+    later(()=>{body.append(el('div',{class:'q',style:'text-align:center'},q[1]),el('div',{class:'opts'},btns),el('div',{class:'row',style:'justify-content:center;margin-top:3vh'},el('button',{class:'btn gold',onclick:()=>spin(names)},'Sortear outro aluno'),el('button',{class:'btn sec',onclick:()=>PRUN.sorteio(body,lv)},'Editar nomes')))},600)},2200)}}
+};
+
+(async()=>{const startView=/^#sala-/.test(location.hash)?'join':'home';if(FIREBASE_CONFIG){$app.append(el('div',{class:'wrap'},el('p',{class:'muted'},'A carregar…')));try{API=await makeFB(FIREBASE_CONFIG);DEMO=false}catch(e){console.error(e);$app.replaceChildren(el('div',{class:'wrap'},el('p',{class:'err'},'Não foi possível ligar à base de dados. Verifica a internet e recarrega a página.')));return}}go(startView);addEventListener('hashchange',()=>{if(/^#sala-/.test(location.hash))go('join')})})();
+}
+</script>
+</body>
+</html>
